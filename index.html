@@ -18409,7 +18409,7 @@ Chart.defaults.font.family = '"Pretendard", "Apple SD Gothic Neo", Arial, sans-s
     }
     function bsfTargets(mode) {
       const vi = bsfScopeItems(); const all = vi.map((it) => it.id);
-      if (mode === 'approve-all') return all.filter((id) => !bsfState.approved.has(id));
+      if (mode === 'approve-all') return bsfModel().items.map((it) => it.id).filter((id) => !bsfState.approved.has(id)); /* P25: 화면 기간과 관계없이 전 항목 */
       if (mode === 'approve-safe') { const g = new Map(vi.map((it) => [it.id, it.grade])); return all.filter((id) => !bsfState.approved.has(id) && ['확실', '유력', '확정'].includes(g.get(id))); }
       if (mode === 'approve-low') { const m = new Map(vi.map((it) => [it.id, it])); return all.filter((id) => !bsfState.approved.has(id) && !['확실', '유력', '확정'].includes(m.get(id).grade) && m.get(id).grade !== '보류' && m.get(id).rank >= 3); }
       if (mode.startsWith('approve-t:')) { const key = mode.slice(10); const m = new Map(vi.map((it) => [it.id, it])); return all.filter((id) => !bsfState.approved.has(id) && (m.get(id).toType + '>' + m.get(id).toCat) === key && m.get(id).grade !== '보류'); }
