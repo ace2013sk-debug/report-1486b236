@@ -21095,6 +21095,8 @@ body .sidebar .brand{flex-shrink:0}
     M.astLines = {}; AST.forEach(([k]) => { M.astLines[k] = sum(M.astList[k], (x) => x.amount); });
     M.liaList = {}; LIA.forEach(([k]) => { M.liaList[k] = []; });
     loans.forEach((l) => { if (Number(l.balance)) M.liaList[liaKind(l)].push(l); });
+    /* P_LIA_NONLOAN_V1: 대출현황에 없는 재무현황 부채도 부채에 넣는다(이름이 같은 대출은 중복 제외) */
+    ((dashboardData.asset || {}).liabilityItems || []).forEach((x) => { if (Number(x.amount) && !loans.some((l) => String(l.name) === String(x.name))) M.liaList[liaKind(x)].push(Object.assign({}, x, { balance: Number(x.amount) })); });
     M.liaLines = {}; LIA.forEach(([k]) => { M.liaLines[k] = sum(M.liaList[k], (x) => x.balance); });
     // 같은 금액이 마이너스 자산과 대출에 함께 있는 경우(이중 반영 의심)
     M.twice = sum(items.filter((x) => Number(x.amount) < -100000 && loans.some((l) => Math.abs(Number(l.balance) + Number(x.amount)) < 1)), (x) => -x.amount);
