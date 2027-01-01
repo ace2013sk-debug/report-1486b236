@@ -21957,8 +21957,8 @@ body .sidebar .brand{flex-shrink:0}
   /* 첫 화면은 이 계산보다 먼저 그려지므로 한 번 다시 그린다 */
   try { if (activeView === 'cashflow-pattern' && window.renderCfp) window.renderCfp(); } catch (e) { /* 다음 갱신 때 반영 */ }
   const PKG_FULL = [['total', '총계', '총 소득', '#0A6B4E'], ['①', '근로', '근로', '#405DE6'], ['②', '사업', '사업', '#8B3BBE'], ['③', '주식', '주식', '#E4336F'], ['④', '부동산', '부동산', '#FDAF43']];
-  let pkMerge = false; let pkSingle = false; /* P36 기본: 복수 · 총 소득+근로 · 근로/사업 분리 */
-  const pkHidden = new Set(['②', '③', '④', 'cum']);
+  let pkMerge = false; let pkSingle = false; /* P37 기본: 복수 · 총 소득+근로+누적 총 소득 · 근로/사업 분리 */
+  const pkHidden = new Set(['②', '③', '④']);
   const pkgList = () => (pkMerge ? [PKG_FULL[0], ['M', '근로&사업', '근로&사업', PKG_FULL[1][3]], PKG_FULL[3], PKG_FULL[4]] : PKG_FULL);
   function pkMonthStats(key) {
     const PKG = pkgList();
