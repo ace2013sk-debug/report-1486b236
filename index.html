@@ -15835,6 +15835,10 @@ renderCategoryProductDonut('financialTopAssets', /투자/, '자산 항목별 상
       if (AUTO_RECLASS) { markHouseholdTransfers(transactions); applyUserRules(transactions); }
 
       if (window.p23Rules?.active) window.p23Rules.shift(transactions); /* P23: 승인한 지출월 이동 */
+      if (window.p48Month?.size) { /* P48: 2-2 기준 귀속 월 */
+        const left = new Map([...window.p48Month].map(([k, v]) => [k, v.slice()]));
+        transactions.forEach((tx) => { const l = left.get(`${dayKey(tx.date)}|${tx.amount}|${tx.desc}|${tx.member || ''}|${hourFromTimeText(tx.time)}`); if (l && l.length) { tx.month = l.shift(); tx.shifted = true; } });
+      }
       if (transactions.length === 0) throw new Error('읽을 수 있는 거래 행이 없습니다.');
       const months = Array.from(new Set(transactions.map((tx) => tx.month))).sort();
       const byMonth = (filter, valueFn) => months.map((month) => transactions.filter((tx) => tx.month === month && filter(tx)).reduce((sum, tx) => sum + valueFn(tx), 0));
@@ -18260,7 +18264,7 @@ Chart.defaults.font.family = '"Pretendard", "Apple SD Gothic Neo", Arial, sans-s
       });
       return out;
     }
-    /* P48_RULES_V1: 「C. 근로 소득 기준 수정」 — 2-2. 주머니 가계부를 기준으로 확정한 거래별 수정 규칙.
+    /* P48_RULES_V1: 「C. 근로 소득 기준 수정」·「D. 사업 소득 기준 수정」 — 2-2. 주머니 가계부를 기준으로 확정한 거래별 수정 규칙.
        타입·주머니·분류·귀속 월·금액·내용 수정, 근로 제외, 근로 추가를 RAW DATA 행에 직접 적용하고 원복하면 그대로 되돌린다.
        규칙(#p48-rules)이 없으면 아무 항목도 만들지 않는다. */
     let P48_DATA = null;
@@ -18270,7 +18274,8 @@ Chart.defaults.font.family = '"Pretendard", "Apple SD Gothic Neo", Arial, sans-s
       try { P48_DATA = JSON.parse(el.textContent); } catch (e) { console.error('p48-rules', e); P48_DATA = { rules: [], adds: [] }; }
       return P48_DATA;
     }
-    const P48_GROUPS = { 'C-1': '타입 수정(이체 ↔ 수입·지출)', 'C-2': '주머니 수정', 'C-3': '귀속 월·금액·내용 수정', 'C-4': '근로에서 제외(2-2에 없는 거래)', 'C-5': '근로에 추가(2-2에만 있는 거래)', 'C-6': '분류 명칭 통일' };
+    const P48_GROUPS = { 'C-1': '타입 수정(이체 ↔ 수입·지출)', 'C-2': '주머니 수정', 'C-3': '귀속 월·금액·내용 수정', 'C-4': '근로에서 제외(2-2에 없는 거래)', 'C-5': '근로에 추가(2-2에만 있는 거래)', 'C-6': '분류 명칭 통일', 'D-1': '타입 수정(이체 ↔ 수입·지출)', 'D-2': '주머니 수정', 'D-3': '귀속 월·금액·내용 수정', 'D-4': '사업에서 제외(2-2에 없는 거래)', 'D-5': '사업에 추가(2-2에만 있는 거래)', 'D-6': '분류 명칭 통일' };
+    const P48_PARTS = { C: '근로', D: '사업' };
     const P48_PK = { '①': '① 근로', '②': '② 사업', '③': '③ 투자·주식', '④': '④ 부동산', '⑤': '⑤ 가족', '⑥': '⑥ 이체' };
     const p48Hour = (t) => { const m = String(t ?? '').match(/^\s*(\d{1,2}):/); return m ? Number(m[1]) : 0; };
     const p48Info = (b, row) => { const d = parseDate(row[0]); return { member: ownerNameFromSource(String(b.sheet.source || '')), date: d ? dayKey(d) : '', amount: Math.round(parseAmount(row[6])), desc: normalize(row[5]) }; };
@@ -18300,9 +18305,10 @@ Chart.defaults.font.family = '"Pretendard", "Apple SD Gothic Neo", Arial, sans-s
         push(code, label, { si: hit.si, i: hit.i, hour: hit.hour, member, set, before, cb, ca, mk: set.mk, date: set.date, desc: set.desc, amount: set.a });
       });
       data.adds.forEach((u) => {
-        const [member, label, set, ca] = u;
-        if (!sheetOf.has(member)) { missing += 1; return; }
-        push('C-5', label, { si: sheetOf.get(member), i: null, hour: 0, member, set, before: '없음', cb: 0, ca, mk: set.mk, date: set.date, desc: set.desc, amount: set.a });
+        const [member, label, set, ca, code = 'C-5'] = u;
+        const owner = sheetOf.has(member) ? member : (member === '-' ? [...sheetOf.keys()][0] : null); /* '-' = 2-2의 엑셀 기준 조정 */
+        if (owner == null) { missing += 1; return; }
+        push(code, label, { si: sheetOf.get(owner), i: null, hour: 0, member: owner, set, before: '없음', cb: 0, ca, mk: set.mk, date: set.date, desc: set.desc, amount: set.a });
       });
       const list = [...items.values()].sort((x, y) => x.group.localeCompare(y.group) || y.p48.length - x.p48.length);
       list.forEach((it, n) => {
@@ -18321,7 +18327,7 @@ Chart.defaults.font.family = '"Pretendard", "Apple SD Gothic Neo", Arial, sans-s
         (b.p48Saved || new Map()).forEach((old, i) => { const row = b.sheet.rows[i]; old.forEach((v, n) => { row[n] = v; }); });
         b.p48Added = []; b.p48Saved = new Map();
       });
-      window.p48Pk = new Map();
+      window.p48Pk = new Map(); window.p48Month = new Map();
     }
     function p48Apply(items) {
       items.forEach((it) => it.p48.forEach((o) => {
@@ -18332,35 +18338,41 @@ Chart.defaults.font.family = '"Pretendard", "Apple SD Gothic Neo", Arial, sans-s
           b.sheet.rows.push(row); b.p48Added.push(row);
         } else {
           row = b.sheet.rows[o.i]; if (!b.p48Saved.has(o.i)) b.p48Saved.set(o.i, row.slice());
-          if (s.date !== p48Info(b, row).date) row[0] = s.date;
         }
         row[2] = s.t; row[3] = s.c; row[4] = s.s || '미분류'; row[5] = s.desc; row[6] = s.a;
-        const key = `${o.member}|${s.date}|${Math.abs(Math.round(s.a))}|${normalize(s.desc)}|${s.a < 0 ? '-' : '+'}`;
-        window.p48Pk.set(`${key}|${o.hour}`, s.pk); window.p48Pk.set(key, s.pk);
+        /* 귀속 월은 날짜를 바꾸지 않고 직접 지정(기존 지출월 이동과 겹쳐 두 번 밀리지 않게) */
+        const day = p48Info(b, row).date;
+        const mkKey = `${day}|${Number(s.a)}|${normalize(s.desc)}|${o.member}|${o.hour}`;
+        if (!window.p48Month.has(mkKey)) window.p48Month.set(mkKey, []); window.p48Month.get(mkKey).push(s.mk);
+        const key = `${o.member}|${day}|${Math.abs(Math.round(s.a))}|${normalize(s.desc)}|${s.a < 0 ? '-' : '+'}`;
+        const pk = s.pk === 'S' ? `S:${s.q}` : s.pk; /* S:② 비율 */
+        window.p48Pk.set(`${key}|${o.hour}`, pk); window.p48Pk.set(key, pk);
       }));
     }
     function p48RowsTable(it) {
       const done = bsfState.approved.has(it.id);
       const day = (d) => `${d.slice(2, 4)}.${d.slice(5, 7)}.${d.slice(8)}`;
-      const after = (s) => `${day(s.date)} · ${s.t} · ${P48_PK[s.pk] || s.pk} · ${s.c}${s.s && s.s !== '미분류' ? ' > ' + s.s : ''}`;
-      return `<table class="bsf-table"><thead><tr><th>완료</th><th>일자</th><th>구성원</th><th>내용</th><th>금액(원)</th><th>수정 전</th><th>수정 후(2-2 기준)</th><th>근로 반영(원)<br>전 → 후</th></tr></thead><tbody>${it.p48.map((o) => `<tr><td class="c">${done ? '☑' : '☐'}</td><td class="c">${day(o.date)}</td><td class="c">${bsfEsc(o.member)}</td><td class="l">${bsfEsc(o.desc)}</td><td class="n">${bsfFmt(Math.round(o.amount))}</td><td class="l">${bsfEsc(o.before)}</td><td class="l">${bsfEsc(after(o.set))}</td><td class="n">${bsfFmt(Math.round(o.cb))} → ${bsfFmt(Math.round(o.ca))}</td></tr>`).join('')}</tbody></table>`;
+      const after = (s) => `${day(s.date)} · ${s.t} · ${s.pk === 'S' ? `② ${Math.round(s.q * 100)}% · ③ ${100 - Math.round(s.q * 100)}%` : P48_PK[s.pk] || s.pk} · ${s.c}${s.s && s.s !== '미분류' ? ' > ' + s.s : ''}`;
+      return `<table class="bsf-table"><thead><tr><th>완료</th><th>일자</th><th>구성원</th><th>내용</th><th>금액(원)</th><th>수정 전</th><th>수정 후(2-2 기준)</th><th>${P48_PARTS[it.group[0]]} 반영(원)<br>전 → 후</th></tr></thead><tbody>${it.p48.map((o) => `<tr><td class="c">${done ? '☑' : '☐'}</td><td class="c">${day(o.date)}</td><td class="c">${bsfEsc(o.member)}</td><td class="l">${bsfEsc(o.desc)}</td><td class="n">${bsfFmt(Math.round(o.amount))}</td><td class="l">${bsfEsc(o.before)}</td><td class="l">${bsfEsc(after(o.set))}</td><td class="n">${bsfFmt(Math.round(o.cb))} → ${bsfFmt(Math.round(o.ca))}</td></tr>`).join('')}</tbody></table>`;
     }
-    function p48Section(mode) {
-      const items = bsfView().items.filter((it) => it.p48); if (!items.length) return '';
+    function p48Section(mode) { return Object.keys(P48_PARTS).map((part) => p48Part(mode, part)).join(''); }
+    function p48Part(mode, part) {
+      const items = bsfView().items.filter((it) => it.p48 && it.group[0] === part); if (!items.length) return '';
+      const name = P48_PARTS[part];
       const sum = new Map(); /* 월 → [수입 증감, 지출 증감] */
       items.forEach((it) => it.p48.forEach((o) => {
         const add = (mk, type, v) => { if (!v) return; if (!sum.has(mk)) sum.set(mk, [0, 0, 0]); sum.get(mk)[type === '수입' ? 0 : 1] += v; };
         add(o.set.mk0 || o.mk, o.set.t0 || o.set.t, -o.cb); add(o.mk, o.set.t, o.ca); if (!sum.has(o.mk)) sum.set(o.mk, [0, 0, 0]); sum.get(o.mk)[2] += 1;
       }));
       const signed = (v) => (v > 0 ? '+' : '') + bsfFmt(Math.round(v));
-      const table = `<table class="bsf-table"><thead><tr><th>월</th><th>수정 거래</th><th>근로 수입 증감(원)</th><th>근로 지출 증감(원)</th></tr></thead><tbody>${[...sum.keys()].filter((k) => k.startsWith('2026')).sort().map((k) => `<tr><td class="c">${k.slice(2, 4)}.${k.slice(5)}</td><td class="n">${bsfFmt(sum.get(k)[2])}</td><td class="n">${signed(sum.get(k)[0])}</td><td class="n">${signed(-sum.get(k)[1])}</td></tr>`).join('')}</tbody></table>`;
-      const missing = bsfModel().p48Missing ? `<p class="bsf-warn">⚠ RAW DATA에서 찾지 못한 규칙 ${bsfFmt(bsfModel().p48Missing)}건 [확인 필요]</p>` : '';
-      const groups = Object.keys(P48_GROUPS).map((g) => {
+      const table = `<table class="bsf-table"><thead><tr><th>월</th><th>수정 거래</th><th>${name} 수입 증감(원)</th><th>${name} 지출 증감(원)</th></tr></thead><tbody>${[...sum.keys()].filter((k) => k.startsWith('2026')).sort().map((k) => `<tr><td class="c">${k.slice(2, 4)}.${k.slice(5)}</td><td class="n">${bsfFmt(sum.get(k)[2])}</td><td class="n">${signed(sum.get(k)[0])}</td><td class="n">${signed(-sum.get(k)[1])}</td></tr>`).join('')}</tbody></table>`;
+      const missing = part === 'C' && bsfModel().p48Missing ? `<p class="bsf-warn">⚠ RAW DATA에서 찾지 못한 규칙 ${bsfFmt(bsfModel().p48Missing)}건 [확인 필요]</p>` : '';
+      const groups = Object.keys(P48_GROUPS).filter((g) => g[0] === part).map((g) => {
         const list = items.filter((it) => it.group === g); if (!list.length) return '';
         const sel = mode === 'view' ? `<label class="bsf-groupsel"><input type="checkbox" data-bsf-group="${g}" ${list.every((it) => bsfState.selected.has(it.id)) ? 'checked' : ''}> 이 구분 선택</label>` : '';
         return `<section class="bsf-group"><div class="bsf-grouphead"><h3>${g}. ${P48_GROUPS[g]} <small>(${list.length}개 항목, ${bsfFmt(list.reduce((a, it) => a + it.count, 0))}건)</small></h3><span class="bsf-grouptools">${sel}</span></div>${list.map((it) => bsfItemHtml(it, mode)).join('')}</section>`;
       }).join('');
-      return `<section class="bsf-block" id="p48Block"><h2>C. 근로 소득 기준 수정 (2-2. 주머니 가계부 기준)</h2><p class="bsf-note">「전체 일괄 승인」을 누르면 A·B 항목을 먼저 적용한 뒤 C 항목을 적용하며, 26년 월별 근로 금액과 거래가 2-2와 같아집니다. C만 따로 승인하면 완전히 같아지지 않습니다.</p>${table}${missing}${groups}</section>`;
+      return `<section class="bsf-block" id="p48Block${part === 'C' ? '' : part}"><h2>${part}. ${name} 소득 기준 수정 (2-2. 주머니 가계부 기준)</h2><p class="bsf-note">「전체 일괄 승인」을 누르면 A·B 항목을 먼저 적용한 뒤 C·D 항목을 적용하며, 26년 월별 ${name} 금액과 거래가 2-2와 같아집니다. ${part}만 따로 승인하면 완전히 같아지지 않습니다.</p>${table}${missing}${groups}</section>`;
     }
     function bsfBuildAuto() {
       const items = []; const claimed = new Set(); const covered = new Set(); const t0 = performance.now(); bsfRowXBuild(); const pairs = bsfFindPairs(); const owners = bsfOwnerNames();
