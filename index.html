@@ -4436,6 +4436,7 @@ body .sidebar #chatbotToggle .cb-ic{font-size:16px;line-height:1}
           </div>
         </div>
         <div class="slicer-actions">
+          <button type="button" class="ghost-link settings-open-btn" id="uploadBtn" aria-haspopup="dialog">업로드</button>
           <button type="button" class="ghost-link settings-open-btn" id="settingsBtn" aria-haspopup="dialog">설정</button>
         </div>
       </article>
@@ -16794,6 +16795,8 @@ renderCategoryProductDonut('financialTopAssets', /투자/, '자산 항목별 상
         }
       nextData.rawData = uploadedRawData;
       dashboardData = nextData;
+      /* 올린 파일은 모두 선택(합산)된 상태로 시작 */
+      rawSelectedSourceIndices = visibleRawSheetEntries(uploadedRawData).map((_, index) => index);
         
         
         renderDashboard(dashboardData);
@@ -19493,7 +19496,7 @@ Chart.defaults.font.family = '"Pretendard", "Apple SD Gothic Neo", Arial, sans-s
           li('<b>의미(가설)</b> 한정된 근로 현금 흐름으로 우량 자산을 많이 가질수록 부자 아빠에 가까움') +
           (big && total > 0 ? li('<b>월 편차</b> 가장 큰 달 ' + big.m.replace('-', '.') + ' ' + won(big.net) + ' = 12개월 합계의 ' + Math.round(big.net / total * 100) + '%') : '') +
           li('<b>주의</b> 근로 손익이 줄어도 배수는 커짐 · 순자산에는 소득을 만들지 않는 자산도 포함') +
-          (D.part ? li('<b>성현·지혜를 모두 선택해야 배수를 계산</b> (순자산은 가구 전체 기준)') : '') + '</div>' : '';
+          (D.part ? li('<b>구성원을 모두 선택해야 배수를 계산</b> (순자산은 가구 전체 기준)') : '') + '</div>' : '';
         return { title: '📈 우량 자산 배수 상세', sub: '순자산 ÷ 근로 손익(최근 ' + R.length + '개월) · 월별 근로 손익(백만원)', body: how + chart, tbl, foot: '순자산은 현재 잔액이며 월별 이력은 반영하지 않았습니다. 도넛은 ' + (D ? D.full : 100) + '배에서 가득 차며, 이 기준은 임시 값입니다 [확인 필요].', kind: 'wm' };
       }
       if (kind === 'cfp') {
@@ -21454,7 +21457,7 @@ body .sidebar .brand{flex-shrink:0}
         let w = null; try { w = window.p22Work12 ? window.p22Work12() : null; } catch (e) { w = null; }
         const nw = totalAst - totalLia; const part = !!bsfSelectedSources(); /* 순자산은 가구 전체이므로 한 사람만 선택하면 계산하지 않음 */
         const ok = !part && !!w && w.months.length === 12 && w.net > 0 && nw > 0;
-        const why = ok ? '' : part ? '성현·지혜를 모두 선택하면 계산' : (!w || w.months.length < 12) ? '근로 손익 12개월 자료 부족' : w.net <= 0 ? '근로 손익(12개월)이 마이너스라 계산 불가' : '순자산이 마이너스라 계산 불가';
+        const why = ok ? '' : part ? '구성원을 모두 선택하면 계산' : (!w || w.months.length < 12) ? '근로 손익 12개월 자료 부족' : w.net <= 0 ? '근로 손익(12개월)이 마이너스라 계산 불가' : '순자산이 마이너스라 계산 불가';
         const v = ok ? nw / w.net : null; const show = v === null ? '-' : String(Math.round(v));
         const svg = ring(v === null ? 0 : Math.max(0, Math.min(100, v / WM_FULL * 100)), '#405DE6', 88)
           .replace(/(<text[^>]*>)[^<]*(<\/text>)/, '$1' + show + '$2').replace(/충당 %|비중 %/, '배').replace(/aria-label="[^"]*"/, 'aria-label="순자산은 근로 손익의 ' + show + '배"');
@@ -25198,6 +25201,86 @@ body .sidebar .brand{flex-shrink:0}
     const input = document.getElementById('chatbotInput'), q = (input.value || '').trim(); if (!q) return;
     e.preventDefault(); e.stopImmediatePropagation(); input.value = ''; ask(q);
   }, true);
+})();
+</script>
+<style id="p21-upload-style">
+.slicer-actions:has(#uploadBtn){display:flex;gap:6px;align-items:center}
+#p21Up{border:0;border-radius:18px;padding:0;width:min(440px,92vw);box-shadow:0 20px 60px rgba(30,30,70,.25)}
+#p21Up::backdrop{background:rgba(20,20,50,.35)}
+#p21Up .box{padding:20px 22px;display:grid;gap:12px;font-size:13px;color:#1f2937}
+#p21Up h2{margin:0;font-size:17px}
+#p21Up label{display:grid;gap:5px;font-weight:700}
+#p21Up p{margin:0;color:#6b7280;line-height:1.5}
+#p21Up .msg{color:#dc2626;font-weight:700;min-height:1em}
+#p21Up .acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+#p21Up button{height:32px;padding:0 14px;border-radius:999px;border:1px solid rgba(64,93,230,.35);background:#fff;color:#405de6;font-weight:700;cursor:pointer}
+#p21Up button.go{background:#405de6;color:#fff}
+#p21Up button:disabled{opacity:.5;cursor:default}
+</style>
+<dialog id="p21Up" aria-labelledby="p21UpTitle"><div class="box">
+<h2 id="p21UpTitle">RAW DATA 업로드</h2>
+<p>뱅크샐러드 엑셀을 최대 2개 올립니다. 2개를 올리면 합산해서 보여 줍니다.</p>
+<label>남편 파일<input type="file" id="p21UpH" accept=".xlsx,.xls"></label>
+<label>아내 파일<input type="file" id="p21UpW" accept=".xlsx,.xls"></label>
+<p>파일은 서버로 보내지 않고 이 브라우저에만 저장됩니다. 공용 PC에서는 사용 후 「샘플 데이터로 되돌리기」를 눌러 주세요.</p>
+<div class="msg" id="p21UpMsg" role="status"></div>
+<div class="acts"><button type="button" id="p21UpReset" hidden>샘플 데이터로 되돌리기</button><button type="button" id="p21UpClose">닫기</button><button type="button" class="go" id="p21UpGo">연동하기</button></div>
+</div></dialog>
+<script id="p21-upload-script">
+/* P21_UPLOAD_V1: 상단바 「업로드」 — 남편·아내 엑셀(최대 2개)을 합산해 연동, 이 브라우저(IndexedDB)에만 보관 */
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const dlg = $('p21Up'), msg = $('p21UpMsg');
+  const db = () => new Promise((ok, no) => { const r = indexedDB.open('p21-upload', 1); r.onupgradeneeded = () => r.result.createObjectStore('s'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+  const store = async (mode, fn) => { const d = await db(); return new Promise((ok, no) => { const t = d.transaction('s', mode); const q = fn(t.objectStore('s')); t.oncomplete = () => { d.close(); ok(q.result); }; t.onerror = () => { d.close(); no(t.error); }; }); };
+  const saved = () => store('readonly', (s) => s.get('files')).catch(() => null);
+  /* 파일 이름 앞에 남편_/아내_ 를 붙여 화면의 구성원 버튼이 구분되게 한다 */
+  const tagged = (file, role) => new File([file], file.name.startsWith(role) ? file.name : `${role}_${file.name}`, { type: file.type });
+  async function check(file, role) {
+    let wb;
+    try { wb = XLSX.read(await file.arrayBuffer(), { type: 'array', cellDates: true }); } catch (e) { throw new Error(`${role} 파일을 열 수 없습니다. (암호가 걸린 파일은 해제 후 올려 주세요)`); }
+    if (!detectAllTransactionRows(wb, file.name).length || !detectAssetRows(wb)) throw new Error(`${role} 파일에서 「가계부 내역」과 「뱅샐현황」 시트를 찾지 못했습니다.`);
+  }
+  const same = async (a, b) => { if (a.size !== b.size) return false; const [x, y] = await Promise.all([a.arrayBuffer(), b.arrayBuffer()]); const u = new Uint8Array(x), v = new Uint8Array(y); return u.every((n, i) => n === v[i]); };
+  async function apply(files) {
+    selectedFiles = files; selectedFile = files[0];
+    await analyzeSelectedFile();
+    const status = $('uploadStatus').textContent;
+    if (status.startsWith('분석 실패')) throw new Error(status);
+    $('fileName').textContent = files.length > 1 ? `${files[0].name} 외 ${files.length - 1}개` : files[0].name;
+  }
+  async function open() {
+    msg.textContent = ''; $('p21UpH').value = ''; $('p21UpW').value = '';
+    const now = await saved();
+    $('p21UpReset').hidden = !now;
+    if (now) msg.textContent = '';
+    dlg.showModal();
+  }
+  $('uploadBtn').addEventListener('click', open);
+  $('p21UpClose').addEventListener('click', () => dlg.close());
+  $('p21UpReset').addEventListener('click', async () => { await store('readwrite', (s) => s.delete('files')).catch(() => {}); location.reload(); });
+  $('p21UpGo').addEventListener('click', async () => {
+    const picked = [['남편', $('p21UpH').files[0]], ['아내', $('p21UpW').files[0]]].filter(([, f]) => f);
+    if (!picked.length) { msg.textContent = '파일을 1개 이상 선택해 주세요.'; return; }
+    $('p21UpGo').disabled = true; msg.textContent = '분석 중입니다...';
+    try {
+      if (picked.length === 2 && await same(picked[0][1], picked[1][1])) throw new Error('두 칸에 같은 파일이 선택되었습니다. 합산하면 금액이 두 배가 됩니다.');
+      for (const [role, file] of picked) await check(file, role);
+      const files = picked.map(([role, file]) => tagged(file, role));
+      await apply(files);
+      try { await store('readwrite', (s) => s.put(files.map((f) => ({ name: f.name, blob: f })), 'files')); dlg.close(); }
+      catch (e) { msg.textContent = '화면에는 반영했지만 브라우저에 저장하지 못해, 새로고침하면 샘플로 돌아갑니다.'; }
+    } catch (e) { msg.textContent = e.message; }
+    finally { $('p21UpGo').disabled = false; }
+  });
+  /* 다시 열면 마지막으로 올린 파일을 적용하고, 보던 화면(첫 화면)은 유지 */
+  async function restore() {
+    const list = await saved(); if (!list || !list.length) return;
+    const view = activeView;
+    try { await apply(list.map((f) => new File([f.blob], f.name))); setView(view); }
+    catch (e) { console.warn('업로드 데이터 복원 실패', e); }
+  }
+  if (document.readyState === 'complete') restore(); else window.addEventListener('load', () => setTimeout(restore, 300));
 })();
 </script>
 </body>
