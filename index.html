@@ -5346,8 +5346,8 @@ html body main.content>#globalPeriodBar.global-period-bar{grid-template-columns:
         <div class="settings-card" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
           <div class="settings-head"><h2 id="settingsTitle">설정</h2><button type="button" class="settings-close" id="settingsClose">닫기</button></div>
           <div class="settings-row"><b>화면 표시</b><div class="settings-tools"><button class="ghost-link period-format-btn" type="button" id="periodNumberFormatToggle"><i data-lucide="repeat-2"></i>숫자 표기 변경</button><div class="expense-sign-mode" role="group" aria-label="지출 금액 부호 표시 방식">
-            <button class="expense-sign-mode-btn" type="button" id="expenseSignRaw" data-expense-sign-mode="raw" aria-pressed="false">지출(-)</button>
-            <button class="expense-sign-mode-btn" type="button" id="expenseSignPositive" data-expense-sign-mode="positive" aria-pressed="true">지출(+)</button>
+            <button class="expense-sign-mode-btn" type="button" id="expenseSignRaw" data-expense-sign-mode="raw" aria-pressed="true">지출(-)</button>
+            <button class="expense-sign-mode-btn" type="button" id="expenseSignPositive" data-expense-sign-mode="positive" aria-pressed="false">지출(+)</button>
           </div><button class="ghost-link number-mask-toggle" type="button" id="periodNumberMaskToggle" aria-pressed="false" title="대시보드의 숫자 텍스트를 숨깁니다">숫자 가림</button></div></div>
           <div class="settings-row"><b>RAW DATA</b><div class="settings-tools"><label class="file-label" for="rawFile"><span id="fileName">박영균_26.12.04.xlsx</span></label><input id="rawFile" type="file" accept=".xlsx,.xls" multiple><button class="action-btn" id="analyzeBtn">분석</button><span id="uploadStatus" aria-live="polite"></span></div></div>
           <div class="settings-row"><b>사진</b><div class="settings-tools"><img class="settings-photo" id="overviewFamilyPhoto" src="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20400%20400%27%3E%3Crect%20width%3D%27400%27%20height%3D%27400%27%20fill%3D%27%23eef1f8%27/%3E%3Ccircle%20cx%3D%27200%27%20cy%3D%27158%27%20r%3D%2762%27%20fill%3D%27%23b7c1d9%27/%3E%3Cpath%20d%3D%27M80%20340c10-76%2062-108%20120-108s110%2032%20120%20108z%27%20fill%3D%27%23b7c1d9%27/%3E%3C/svg%3E" alt="사용자 대표 사진"><label class="photo-upload-btn" for="profilePhotoInput">새 사진 업로드</label><input id="profilePhotoInput" type="file" accept="image/*"></div></div>
@@ -5484,7 +5484,7 @@ html body main.content>#globalPeriodBar.global-period-bar{grid-template-columns:
     const PROFILE_PHOTO_STORAGE_KEY = 'householdDashboard.profilePhoto';
     const FAMILY_PHOTO_STORAGE_KEY = 'householdDashboard.familyPhoto';
     const NUMBER_FORMAT_STORAGE_KEY = 'householdDashboard.numberFormatMode';
-    const EXPENSE_SIGN_STORAGE_KEY = 'householdDashboard.expenseSignMode';
+    const EXPENSE_SIGN_STORAGE_KEY = 'householdDashboard.expenseSignMode.v2';
     const YEAR_BOUNDARY_COLOR_STORAGE_KEY = 'householdDashboard.yearBoundaryLineColor';
     const YEAR_BOUNDARY_COLORS = Object.freeze(['#BDBDBD', '#FCAF45']);
     const DEFAULT_PROFILE_PHOTO = 'data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20400%20400%27%3E%3Crect%20width%3D%27400%27%20height%3D%27400%27%20fill%3D%27%23eef1f8%27/%3E%3Ccircle%20cx%3D%27200%27%20cy%3D%27158%27%20r%3D%2762%27%20fill%3D%27%23b7c1d9%27/%3E%3Cpath%20d%3D%27M80%20340c10-76%2062-108%20120-108s110%2032%20120%20108z%27%20fill%3D%27%23b7c1d9%27/%3E%3C/svg%3E';
@@ -5492,8 +5492,8 @@ html body main.content>#globalPeriodBar.global-period-bar{grid-template-columns:
     const MAX_ANALYSIS_MONTHS = 12;
     let numberFormatMode = localStorage.getItem(NUMBER_FORMAT_STORAGE_KEY) || 'compact';
     if (!['compact', 'full'].includes(numberFormatMode)) numberFormatMode = 'compact';
-    let expenseSignMode = localStorage.getItem(EXPENSE_SIGN_STORAGE_KEY) || 'positive';
-    if (!['raw', 'positive'].includes(expenseSignMode)) expenseSignMode = 'positive';
+    let expenseSignMode = localStorage.getItem(EXPENSE_SIGN_STORAGE_KEY) || 'raw';
+    if (!['raw', 'positive'].includes(expenseSignMode)) expenseSignMode = 'raw';
     let yearBoundaryLineColor = YEAR_BOUNDARY_COLORS.includes(localStorage.getItem(YEAR_BOUNDARY_COLOR_STORAGE_KEY))
       ? localStorage.getItem(YEAR_BOUNDARY_COLOR_STORAGE_KEY)
       : '#FCAF45';
@@ -21957,8 +21957,8 @@ body .sidebar .brand{flex-shrink:0}
   /* 첫 화면은 이 계산보다 먼저 그려지므로 한 번 다시 그린다 */
   try { if (activeView === 'cashflow-pattern' && window.renderCfp) window.renderCfp(); } catch (e) { /* 다음 갱신 때 반영 */ }
   const PKG_FULL = [['total', '총계', '총 소득', '#0A6B4E'], ['①', '근로', '근로', '#405DE6'], ['②', '사업', '사업', '#8B3BBE'], ['③', '주식', '주식', '#E4336F'], ['④', '부동산', '부동산', '#FDAF43']];
-  let pkMerge = true; let pkSingle = true; /* 기본: 단수 · 총 소득만 표시 */
-  const pkHidden = new Set(['M', '③', '④', 'cum']);
+  let pkMerge = false; let pkSingle = false; /* P36 기본: 복수 · 총 소득+근로 · 근로/사업 분리 */
+  const pkHidden = new Set(['②', '③', '④', 'cum']);
   const pkgList = () => (pkMerge ? [PKG_FULL[0], ['M', '근로&사업', '근로&사업', PKG_FULL[1][3]], PKG_FULL[3], PKG_FULL[4]] : PKG_FULL);
   function pkMonthStats(key) {
     const PKG = pkgList();
@@ -21991,7 +21991,34 @@ body .sidebar .brand{flex-shrink:0}
     try { const k0 = currentPeriodKpiData(dashboardData); setTextById('headerScore', `${k0.score}점 · ${k0.grade}`); } catch (e) { /* 점수 표시는 건너뜀 */ }
     return out;
   };
-  const mn = (v) => { const m = Math.round(v / 1000000); return (m < 0 ? '-' : '') + Math.abs(m).toLocaleString('ko-KR'); };
+  let pkUnit = 'mn'; /* P36_PKUNIT: 차트 금액 단위(백만원/억원). 억원은 소수 1자리, 500만 미만은 2자리 */
+  const mn = (v) => { if (pkUnit === 'eok') { const a = Math.abs(v) / 1e8; const t = a.toFixed(a && a < 0.05 ? 2 : 1); return (v < 0 && Number(t) ? '-' : '') + Number(t).toLocaleString('ko-KR', { minimumFractionDigits: t.split('.')[1].length }); } const m = Math.round(v / 1000000); return (m < 0 ? '-' : '') + Math.abs(m).toLocaleString('ko-KR'); };
+  document.addEventListener('change', (e) => { if (e.target.id !== 'p22PkUnit') return; pkUnit = e.target.value; e.target.blur(); const g = document.getElementById('p22PkGrid'); if (g) g.dataset.html = ''; pkGridShow(pkKeys); });
+  /* P22_NO_LABEL_OVERLAP: 그린 뒤 겹치는 수치를 가까운 빈자리로 옮긴다(중요한 수치 = 큰 글씨부터 자리 유지) */
+  function pkDeclutter(svg) {
+    if (!svg) return;
+    const all = [...svg.querySelectorAll('text')];
+    const isNum = (t) => /^-?[\d,.]+$/.test(t.textContent.trim());
+    const box = (t, dx = 0, dy = 0) => { const b = t.getBBox(); return { l: b.x + dx - 0.9, r: b.x + b.width + dx + 0.9, t: b.y + dy + b.height * 0.14, b: b.y + dy + b.height * 0.86 }; }; /* 좌우 여백: 흰 테두리(halo)가 옆 숫자를 가리지 않게 */
+    const hit = (a, b) => a.l < b.r && a.r > b.l && a.t < b.b && a.b > b.t;
+    const placed = all.filter((t) => !isNum(t)).map((t) => box(t));
+    svg.querySelectorAll('circle').forEach((c) => { const x = +c.getAttribute('cx'); const y = +c.getAttribute('cy'); placed.push({ l: x - 4, r: x + 4, t: y - 4, b: y + 4 }); });
+    svg.querySelectorAll('path[stroke]').forEach((pa) => { const len = pa.getTotalLength(); for (let d = 0; d <= len; d += 3) { const q = pa.getPointAtLength(d); placed.push({ l: q.x - 1.8, r: q.x + 1.8, t: q.y - 1.8, b: q.y + 1.8 }); } });
+    const vb = svg.viewBox.baseVal;
+    all.filter(isNum).sort((a, b) => Number(b.getAttribute('font-size')) - Number(a.getAttribute('font-size'))).forEach((t) => {
+      let best = null;
+      for (let dy = 0; dy <= 96 && !(best && best.cost <= dy); dy += 3) {
+        for (const sy of dy ? [-dy, dy] : [0]) {
+          for (const dx of [0, -6, 6, -12, 12, -18, 18]) {
+            const c = Math.abs(sy) + Math.abs(dx) * 1.2; if (best && c >= best.cost) continue;
+            const q = box(t, dx, sy); if (q.t < 0 || q.b > vb.height || q.l < 0 || q.r > vb.width) continue;
+            if (!placed.some((o) => hit(q, o))) best = { cost: c, dx, dy: sy, q };
+          }
+        }
+      }
+      if (best) { if (best.dx || best.dy) t.setAttribute('transform', `translate(${best.dx},${best.dy})`); placed.push(best.q); } else placed.push(box(t));
+    });
+  }
   /* P22_PKGRID_V2: 모든 연월을 하나의 Y=0 축에 나란히 놓고, 월마다 5개 막대(상자 = 수입~지출, 안쪽 막대·큰 숫자 = 손익)를 그린다 */
   function pkChartSvg(keys, W, H) {
     const PKG = pkgList();
@@ -22116,13 +22143,14 @@ body .sidebar .brand{flex-shrink:0}
       + `<button type="button" id="p22PkMulBtn" aria-pressed="${!pkSingle}" style="margin-left:2px;padding:5px 12px;border-radius:999px;border:1px solid #F59E0B;font:700 12px/1 Pretendard,sans-serif;cursor:pointer;background:${!pkSingle ? '#F59E0B' : '#fff'};color:${!pkSingle ? '#fff' : '#B45309'}">복수</button>`
       + `<button type="button" id="p22PkAllBtn" style="margin-left:4px;padding:5px 12px;border-radius:999px;border:1px solid #0A6B4E;background:${pkHidden.size ? '#fff' : '#0A6B4E'};color:${pkHidden.size ? '#0A6B4E' : '#fff'};font:700 12px/1 Pretendard,sans-serif;cursor:pointer">모두 선택</button>`
       + `<button type="button" id="p22PkMergeBtn" aria-pressed="${pkMerge}" style="margin-left:2px;padding:5px 12px;border-radius:999px;border:1px solid #405DE6;background:${pkMerge ? '#405DE6' : '#fff'};color:${pkMerge ? '#fff' : '#405DE6'};font:700 12px/1 Pretendard,sans-serif;cursor:pointer">${pkMerge ? '근로·사업 분리' : '근로·사업 합치기'}</button>`
-      + `<button type="button" id="p22PkVBtn" aria-pressed="${pkVLines}" title="월 구분 세로 눈금선 ${pkVLines ? '끄기' : '켜기'}" style="margin-left:2px;padding:5px 12px;border-radius:999px;border:1px solid #6b7280;background:${pkVLines ? '#6b7280' : '#fff'};color:${pkVLines ? '#fff' : '#6b7280'};font:700 12px/1 Pretendard,sans-serif;cursor:pointer">세로 눈금선</button>`;
+      + `<button type="button" id="p22PkVBtn" aria-pressed="${pkVLines}" title="월 구분 세로 눈금선 ${pkVLines ? '끄기' : '켜기'}" style="margin-left:2px;padding:5px 12px;border-radius:999px;border:1px solid #6b7280;background:${pkVLines ? '#6b7280' : '#fff'};color:${pkVLines ? '#fff' : '#6b7280'};font:700 12px/1 Pretendard,sans-serif;cursor:pointer">세로 눈금선</button>`
+      + `<select id="p22PkUnit" aria-label="금액 단위" title="금액 단위" style="margin-left:2px;padding:4px 8px;border-radius:999px;border:1px solid #6b7280;background:#fff;color:#374151;font:700 12px/1 Pretendard,sans-serif;cursor:pointer"><option value="mn"${pkUnit === 'mn' ? ' selected' : ''}>백만원</option><option value="eok"${pkUnit === 'eok' ? ' selected' : ''}>억원</option></select>`;
     const tr = box.closest('.chart-panel')?.querySelector('.panel-title-row');
     if (tr) { let tl = document.getElementById('p22TitleLegend'); if (!tl) { tl = document.createElement('div'); tl.id = 'p22TitleLegend'; tl.style.cssText = 'display:flex;align-items:center;gap:14px;flex-wrap:nowrap;position:absolute;left:170px;top:0;height:26px;z-index:8'; box.appendChild(tl); } tl.style.display = 'flex'; const place = () => { const h = tr.querySelector('h2'); if (h) { const op = tl.offsetParent || box; const z = (op.getBoundingClientRect().width / (op.offsetWidth || 1)) || 1; tl.style.left = `${Math.round((h.getBoundingClientRect().right - op.getBoundingClientRect().left) / z + 20)}px`; } }; place(); requestAnimationFrame(place); setTimeout(place, 300); if (!tl._mo) { tl._mo = new MutationObserver(place); tl._mo.observe(tr, { childList: true, characterData: true, subtree: true }); if (window.ResizeObserver) { const ro = new ResizeObserver(place); const h0 = tr.querySelector('h2'); if (h0) ro.observe(h0); } } if (tl.dataset.html !== legend) { tl.dataset.html = legend; tl.innerHTML = legend; } }
-    { const h2t = [...document.querySelectorAll('#view-overview h2')].find((e) => /^(월별|연도별) (수입|주머니별)/.test(e.textContent)); if (h2t && h2t.textContent !== '월별 주머니별 손익 (단위: 백만원)') h2t.textContent = '월별 주머니별 손익 (단위: 백만원)'; }
+    { const h2t = [...document.querySelectorAll('#view-overview h2')].find((e) => /^(월별|연도별) (수입|주머니별)/.test(e.textContent)); const h2w = `월별 주머니별 손익 (단위: ${pkUnit === 'eok' ? '억원' : '백만원'})`; if (h2t && h2t.textContent !== h2w) h2t.textContent = h2w; }
     const W = 1100; const rw = el.clientWidth || 1100; const rh = Math.max(200, (el.clientHeight || 560) - 4); const H = Math.round(W * rh / rw);
     const html = `<div style="flex:1;min-height:0">${pkChartSvg(keys, W, H)}</div>`;
-    if (el.dataset.html !== html) { el.dataset.html = html; el.innerHTML = html; }
+    if (el.dataset.html !== html) { el.dataset.html = html; el.innerHTML = html; pkDeclutter(el.querySelector('svg')); }
   }
   function openRows(label, rows) {
     const parts = Array.isArray(label) ? label : [label]; label = parts.join(' · ');
