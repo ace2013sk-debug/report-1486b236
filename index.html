@@ -12114,6 +12114,10 @@ function selectedTransactionMonthKeys(data = dashboardData) {
         const zero = area.top + 2 + n.up + Math.max(0, avail - n.up - n.down) * (n.down > n.up ? 0 : 1);
         const bubbles = []; const sideTexts = [];
         ctx.save(); ctx.textBaseline = 'middle';
+        /* P62_AVGSUM_BG: 평균·합계 열 배경색(핵심 요약과 같은 색). destination-over 로 눈금선·막대 뒤에 칠한다 */
+        ctx.save(); ctx.globalCompositeOperation = 'destination-over';
+        [[opt.avgOn, 0, '#eef2ff'], [opt.sumOn, cols.length - 1, '#f3f4f6']].forEach(([on, k, fill]) => { if (!on) return; ctx.fillStyle = fill; ctx.beginPath(); ctx.roundRect(area.left + slot * k + 1, area.top - 14, slot - 2, area.bottom - area.top + 16, 8); ctx.fill(); });
+        ctx.restore();
         /* P57_VLINES: 「세로 눈금선」 버튼 — 열 경계의 회색 선(평균·합계 구분 점선 자리는 제외) */
         if (window.p57VLines !== false) {
           ctx.beginPath(); ctx.setLineDash([]); ctx.strokeStyle = '#d1d5db'; ctx.lineWidth = 1;
