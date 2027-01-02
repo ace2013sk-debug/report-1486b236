@@ -18311,7 +18311,7 @@ Chart.defaults.font.family = '"Pretendard", "Apple SD Gothic Neo", Arial, sans-s
       });
       return out;
     }
-    /* P48_RULES_V1: 「C. 근로 소득 기준 수정」·「D. 사업 소득 기준 수정」 — 2-2. 주머니 가계부를 기준으로 확정한 거래별 수정 규칙.
+    /* P48_RULES_V1: 「C. 근로 소득 기준 수정」·「D. 사업 소득 기준 수정」 — 2-2. 꿈으로 가계부를 기준으로 확정한 거래별 수정 규칙.
        타입·주머니·분류·귀속 월·금액·내용 수정, 근로 제외, 근로 추가를 RAW DATA 행에 직접 적용하고 원복하면 그대로 되돌린다.
        규칙(#p48-rules)이 없으면 아무 항목도 만들지 않는다. */
     let P48_DATA = null;
@@ -18419,7 +18419,7 @@ Chart.defaults.font.family = '"Pretendard", "Apple SD Gothic Neo", Arial, sans-s
         const sel = mode === 'view' ? `<label class="bsf-groupsel"><input type="checkbox" data-bsf-group="${g}" ${list.every((it) => bsfState.selected.has(it.id)) ? 'checked' : ''}> 이 구분 선택</label>` : '';
         return `<section class="bsf-group"><div class="bsf-grouphead"><h3>${g}. ${P48_GROUPS[g]} <small>(${list.length}개 항목, ${bsfFmt(list.reduce((a, it) => a + it.count, 0))}건)</small></h3><span class="bsf-grouptools">${sel}</span></div>${list.map((it) => bsfItemHtml(it, mode)).join('')}</section>`;
       }).join('');
-      return `<section class="bsf-block" id="p48Block${part === 'C' ? '' : part}"><h2>${part}. ${name} 소득 기준 수정 (2-2. 주머니 가계부 기준)</h2><p class="bsf-note">「전체 일괄 승인」을 누르면 A·B 항목을 먼저 적용한 뒤 C·D 항목을 적용하며, 26년 월별 ${name} 금액과 거래가 2-2와 같아집니다. ${part}만 따로 승인하면 완전히 같아지지 않습니다.</p>${table}${missing}${groups}</section>`;
+      return `<section class="bsf-block" id="p48Block${part === 'C' ? '' : part}"><h2>${part}. ${name} 소득 기준 수정 (2-2. 꿈으로 가계부 기준)</h2><p class="bsf-note">「전체 일괄 승인」을 누르면 A·B 항목을 먼저 적용한 뒤 C·D 항목을 적용하며, 26년 월별 ${name} 금액과 거래가 2-2와 같아집니다. ${part}만 따로 승인하면 완전히 같아지지 않습니다.</p>${table}${missing}${groups}</section>`;
     }
     function bsfBuildAuto() {
       const items = []; const claimed = new Set(); const covered = new Set(); const t0 = performance.now(); bsfRowXBuild(); const pairs = bsfFindPairs(); const owners = bsfOwnerNames();
@@ -22273,7 +22273,7 @@ body .sidebar .brand{flex-shrink:0}
 .p22-pkg-on>*:not(#p22PkGrid):not(#p22TitleLegend){visibility:hidden!important}
 </style>
 <script id="p22port-js">
-/* P22_PORT_V1: 2-2 주머니 가계부의 핵심 요약 주머니 차트·상세 범례·KPI 연동·팝업 주머니 열을 2번·2-1에 이식한다.
+/* P22_PORT_V1: 2-2 꿈으로 가계부의 핵심 요약 주머니 차트·상세 범례·KPI 연동·팝업 주머니 열을 2번·2-1에 이식한다.
    수입·지출은 모두 ① 근로, 이체는 ⑥ 이체로 본다(범례는 4개 항목 모두 표시). 금액은 바꾸지 않는다. */
 (function () {
   'use strict';
@@ -23108,7 +23108,7 @@ body .sidebar .brand{flex-shrink:0}
     B1a: '결산이자', B1b: '앱 보상금', B1c: '판매대금(개인명·상호 입금)', B1d: '세금 환급금', B1e: '일회성 법인 입금', B1f: '반복 없는 입금', B2a: '관리비', B2b: '보험료', B2c: '통신 요금', B2d: '지방세·세금', B2e: '주유', B2f: '헌금·후원', B2g: '편의점', B2h: '주차', B2i: '신문·구독료', B2j: '대출 이자·원리금', B3a: '적금 해지·만기', B3b: '저금통·모으기 이동',
   };
   const DOC = {
-    overview: ['레포트의 목적과 구성', () => `${P('RAW DATA의 타입·분류 오류를 찾아 항목으로 제안하고, <b>승인한 항목만</b> 반영합니다.')}${T(['구분', '내용'], [['A', '타입 간 이동(이체·수입·지출)'], ['B', '같은 타입 안의 분류 이동'], ['C', '근로 소득 — 2-2. 주머니 가계부 기준'], ['D', '사업 소득 — 2-2. 주머니 가계부 기준']])}${hasCD() ? '' : P('이 가계부에는 C·D 규칙이 없어 A·B 항목만 있습니다.')}`],
+    overview: ['레포트의 목적과 구성', () => `${P('RAW DATA의 타입·분류 오류를 찾아 항목으로 제안하고, <b>승인한 항목만</b> 반영합니다.')}${T(['구분', '내용'], [['A', '타입 간 이동(이체·수입·지출)'], ['B', '같은 타입 안의 분류 이동'], ['C', '근로 소득 — 2-2. 꿈으로 가계부 기준'], ['D', '사업 소득 — 2-2. 꿈으로 가계부 기준']])}${hasCD() ? '' : P('이 가계부에는 C·D 규칙이 없어 A·B 항목만 있습니다.')}`],
     principle: ['기본 원칙', () => T(['원칙', '내용'], [['첫 화면', '엑셀 RAW DATA와 같으며 승인해야만 바뀝니다.'], ['저장', '승인 이력은 저장하지 않습니다. 새로 접속하면 승인 전 상태입니다.'], ['중복 방지', '한 거래는 A·B 항목 중 한 곳에만 배정합니다.'], ['C·D', 'A·B 적용 뒤에 덮어씁니다.'], ['동기화', '별도 동기화 없이 확정한 수정 규칙을 사용합니다.']])],
     order: ['A·B 탐지 적용 순서', () => (window.p22Bsf ? '' : P('이 가계부에는 9번 「2-2 타입 기준」 단계가 없습니다.')) + T(['순서', '단계', '내용'], [['1', '분류 사전', '사용자가 등록한 거래처 분류'], ['2', '가족 지정', '확정한 이름·관계의 이체 분류'], ['3', '고정 규칙', '내용·부호·금액 규칙'], ['4', '거래처 소분류 통일', '가장 많이 쓴 분류(50% 이상)로 통일, 80% 이상이면 유력'], ['5', '미분류 해소', '우선순위에 따라 대분류 지정'], ['6', '소분류 보완', '유사도 또는 최다 소분류'], ['7', '분류 이름 통일', '기준 원본 분류 체계의 명칭'], ['8', '신규 소분류', '소분류 없는 대분류만, 최대 12개'], ['9', '2-2 타입 기준', '2-2와 다른 제안은 제외, 타입이 다른 거래는 2-2 기준 이동'], ['10', '제외 목록', '사용자가 제외한 항목 삭제'], ['11', '추가 보정', '지출월 이동·미분류 보정·장부 규칙']])],
     rules: ['고정 규칙', (q) => { const g = (q.match(/([AB])\s*-\s*([1-6])/) || []); const code = g[1] ? `${g[1]}-${g[2]}` : ''; const list = BSF_AUTO_RULES.filter((r) => !code || r.group === code); return list.length ? T(['규칙', '구분', '탐지 조건', '등급'], list.map((r) => [r.key, r.group, RULE_TEXT[r.key] || r.label, r.grade || '제안'])) + P('A2p·A4p는 5만 원 이상, ±1일(30만 원 이상 ±3일), 수수료 차이 1,000원까지 같은 쌍으로 봅니다.') : P(`${code}에는 고정 규칙이 없습니다.`); }],
@@ -23181,8 +23181,8 @@ body .sidebar .brand{flex-shrink:0}
   }
   function diffCount(a, b) { const m = new Map(); a.forEach((x) => m.set(x, (m.get(x) || 0) + 1)); let onlyB = 0; b.forEach((x) => { if (m.get(x)) m.set(x, m.get(x) - 1); else onlyB += 1; }); return [[...m.values()].reduce((s, v) => s + v, 0), onlyB]; }
   function compare() {
-    if (!hasCD() || !window.p22Map) return say(P('2-2. 주머니 가계부와의 대조는 2. 칭찬 가계부에서만 가능합니다.'));
-    const wait = say(P('2-2. 주머니 가계부 데이터를 불러와 대조하는 중입니다…'));
+    if (!hasCD() || !window.p22Map) return say(P('2-2. 꿈으로 가계부와의 대조는 2. 칭찬 가계부에서만 가능합니다.'));
+    const wait = say(P('2-2. 꿈으로 가계부 데이터를 불러와 대조하는 중입니다…'));
     pocketRecords().then((pr) => {
       wait.remove(); const mine = dashboardData.transactionRecords; const rows = []; const bad = []; let all = true;
       [['①', '근로'], ['②', '사업']].forEach(([pk, name]) => {
@@ -23191,8 +23191,8 @@ body .sidebar .brand{flex-shrink:0}
         [...new Set([...a.mon.keys(), ...b.mon.keys()])].sort().forEach((k) => { const x = a.mon.get(k) || 0; const y = b.mon.get(k) || 0; if (Math.abs(x - y) > 1) bad.push([name, k.replace('|', ' '), nf(x), nf(y), sg(x - y)]); });
       });
       const m = model(); const done = m.items.every(isAp);
-      say(H('2-2. 주머니 가계부 대조(26년)') + P(`결론: <b>${all ? '근로·사업 거래와 분류가 모두 일치합니다.' : '일치하지 않는 거래가 있습니다.'}</b>${done ? '' : ' 현재는 전체 일괄 승인 전 상태입니다.'}`) + T(['구분', '2번 건수', '2-2 건수', '2번에만', '2-2에만', '판정'], rows) + (bad.length ? T(['구분', '월·타입', '2번(원)', '2-2(원)', '차이'], bad) : ''), done ? [] : [['전체 일괄 승인', '전체 일괄 승인해줘']]);
-    }).catch(() => { wait.remove(); say(P('2-2. 주머니 가계부 데이터를 불러오지 못해 대조하지 못했습니다. 잠시 후 다시 요청해 주세요.')); });
+      say(H('2-2. 꿈으로 가계부 대조(26년)') + P(`결론: <b>${all ? '근로·사업 거래와 분류가 모두 일치합니다.' : '일치하지 않는 거래가 있습니다.'}</b>${done ? '' : ' 현재는 전체 일괄 승인 전 상태입니다.'}`) + T(['구분', '2번 건수', '2-2 건수', '2번에만', '2-2에만', '판정'], rows) + (bad.length ? T(['구분', '월·타입', '2번(원)', '2-2(원)', '차이'], bad) : ''), done ? [] : [['전체 일괄 승인', '전체 일괄 승인해줘']]);
+    }).catch(() => { wait.remove(); say(P('2-2. 꿈으로 가계부 데이터를 불러오지 못해 대조하지 못했습니다. 잠시 후 다시 요청해 주세요.')); });
   }
 
   /* ── 실행(확인 버튼 필수) ── */
@@ -23265,7 +23265,7 @@ body .sidebar .brand{flex-shrink:0}
     if ((m = /(?:이름|가족)\s*(?:지정|등록)\s*[:：]?\s*(.*)$/.exec(q))) return register('people', m[1]);
     if (/사전/.test(q)) return savedList('dict');
     if (/제외\s*(목록|한|된)|제외.*복원/.test(q)) return savedList('reject');
-    if (/2-2|주머니\s*가계부/.test(q) && /일치|대조|검증|같은지|비교/.test(q)) return compare();
+    if (/2-2|(주머니|꿈으로)\s*가계부/.test(q) && /일치|대조|검증|같은지|비교/.test(q)) return compare();
     const acting = ACT.test(q) && !ASKING.test(q);
     if (acting && /제외/.test(q) && (m = /(\d{1,3})\s*번/.exec(q))) { const it = model().items.find((x) => x.no === m[1]); return it && !it.p48 ? confirmReject(it) : say(P('제외할 수 있는 A·B 항목 번호를 입력해 주세요.')); }
     if (acting && /원복|되돌/.test(q)) { const [l, t] = targets(q, false); return l ? confirmRun(l, false, t) : say(P('원복 대상을 지정해 주세요. 예: 전체 원복해줘, A-2 원복해줘, 12번 원복해줘')); }
@@ -23756,7 +23756,7 @@ body .sidebar .brand{flex-shrink:0}
     const name = D.mode !== 'xl' ? '수입 − 지출' : part >= 0 ? `${['근로', '사업', '투자·주식', '부동산'][part]} 손익` : '총 손익(①~④)';
     if (cmp) { const pr = pair(D, p); if (!pr) return noCompare(D, name); const [A, B] = pr, a = val(A), b = val(B); return out(`${A.label} → ${B.label} · ${name}`, [`결론: ${name}은 ${man(a)} → ${man(b)} (${delta(b - a)})입니다.`], [[A.label, a], [B.label, b]]); }
     const P = single(D, p, 'cur'), v = val(P);
-    if (D.mode !== 'xl' && part >= 0) return out(`${P.label} · 손익`, ['결론: 이 화면 데이터에는 근로·사업·투자·부동산별 손익 구분이 없어 답할 수 없습니다.', '구분별 손익은 「2-2. 주머니 가계부」 챗봇에서 확인하실 수 있습니다.']);
+    if (D.mode !== 'xl' && part >= 0) return out(`${P.label} · 손익`, ['결론: 이 화면 데이터에는 근로·사업·투자·부동산별 손익 구분이 없어 답할 수 없습니다.', '구분별 손익은 「2-2. 꿈으로 가계부」 챗봇에서 확인하실 수 있습니다.']);
     const lines = [`결론: ${name}은 ${won(v)}(${man(v)})입니다.`, ''];
     if (D.mode === 'xl' && part < 0) ['근로', '사업', '투자·주식', '부동산'].forEach((n, i) => lines.push(`${n}: ${man(total(D.net[i], P))}`));
     if (D.mode === 'xl' && part === 3) lines.push(`시세상승(평가) ${man(sumItems(D.income.filter((x) => x.g === '부동산'), P))} − 비용 ${man(sumItems(D.income.filter((x) => x.g === '부동산'), P) - v)}`, '시세상승은 실제 현금 수익이 아닙니다.');
@@ -23809,7 +23809,7 @@ body .sidebar .brand{flex-shrink:0}
   function ledgerShare(q, D, p) {
     const recs = D.R.filter((r) => /쉐하|쉐어/.test(String(r.mainCat) + r.category));
     if (!recs.length) return out('쉐어하우스', ['이 화면의 데이터에는 쉐어하우스 거래가 없습니다.']);
-    if (/호점|지점|보증금|투자금|roi|수익률|어디|어느|제일|가장|1\s*(?:위|등)|순위|적자|세나|서나|청[17]|한신|주1|벨라/i.test(q)) return out('쉐어하우스 호점', ['이 화면의 거래 내역에는 호점 구분이 없어 답할 수 없습니다.', '호점별 질문은 「2-2. 주머니 가계부」 챗봇에서 확인하실 수 있습니다.']);
+    if (/호점|지점|보증금|투자금|roi|수익률|어디|어느|제일|가장|1\s*(?:위|등)|순위|적자|세나|서나|청[17]|한신|주1|벨라/i.test(q)) return out('쉐어하우스 호점', ['이 화면의 거래 내역에는 호점 구분이 없어 답할 수 없습니다.', '호점별 질문은 「2-2. 꿈으로 가계부」 챗봇에서 확인하실 수 있습니다.']);
     const calc = (P) => { const set = new Set(P.keys), m = new Map(); recs.forEach((r) => { if (set.has(key(r.year, r.month))) add(m, clean(r.subCat) || '미분류', r.amount); }); let inc = 0, cost = 0, dep = 0; m.forEach((v, k) => { if (/보증금/.test(k)) dep += v; else if (/수입/.test(k)) inc += v; else if (/월세|공과금|운영|청소/.test(k)) cost -= v; }); return { m, inc, cost, dep }; };
     const note = '기준: 분류가 쉐하·쉐어하우스인 거래(화면에서는 대부분 「이체」). 보증금과 미분류는 손익에서 제외했습니다.';
     if (/대비|비교|보다|달라|바뀌|변화|어때|잘|늘|줄|왜/.test(q) || (p.ys.length >= 2 && !p.range)) { const pr = pair(D, p); if (!pr) return noCompare(D, '쉐어 비교'); const [A, B] = pr, a = calc(A), b = calc(B); return out(`${A.label} → ${B.label} · 쉐어`, [`결론: 손익은 ${man(a.inc - a.cost)} → ${man(b.inc - b.cost)}입니다.`, `수입 ${man(a.inc)} → ${man(b.inc)}`, `비용 ${man(a.cost)} → ${man(b.cost)}`, note]); }
@@ -24353,7 +24353,7 @@ body .sidebar .brand{flex-shrink:0}
     const T = (k) => sum(Y.map((x) => x[k])), cats = new Map(); l.filter((t) => ys.includes(t.y) && t.amt < 0).forEach((t) => add(cats, t.cat, -t.amt));
     const range = ys.length > 1 ? `${ys[0]}~${ys[ys.length - 1]}년` : `${ys[0]}년`, xs = Y.map((x) => (x.n < 12 ? `${x.y}년(${x.n}개월)` : `${x.y}년`));
     return D2(`${range} · 쉐어하우스 분석(참고)`, [`결론: ${range} 「쉐하」 거래의 입금 − 출금 차액은 ${won(T('pf'))}(입금 ${man(T('rev'))}, 출금 ${man(T('cost'))})입니다. 호점 구분·대출이자가 없는 참고값입니다.`, '', ...Y.map((x) => `${x.y}년(기록 ${x.n}개월)  입금 ${man(x.rev)} · 출금 ${man(x.cost)} · 차액 ${man(x.pf)}`), '',
-      '기준: 「쉐하」로 분류된 이체·지출 거래이며 보증금은 뺐습니다. 호점 구분·대출이자가 없어 정확한 수익성이 아닌 참고값입니다. 호점별 분석은 「2-2. 주머니 가계부」에서 확인해 주세요.'],
+      '기준: 「쉐하」로 분류된 이체·지출 거래이며 보증금은 뺐습니다. 호점 구분·대출이자가 없어 정확한 수익성이 아닌 참고값입니다. 호점별 분석은 「2-2. 꿈으로 가계부」에서 확인해 주세요.'],
       tbl(['연도', '입금', '출금', '차액'], Y.map((x) => [`${x.y}년`, nf(x.rev), nf(x.cost), nf(x.pf)])),
       { big: man(T('pf')), viz: [{ type: 'flow', title: `${range} 흐름`, steps: [['입금', T('rev'), '#2a78d6'], ['− 출금', T('cost'), '#eb6834'], ['= 차액', T('pf'), T('pf') >= 0 ? '#008300' : '#e34948']] },
         { type: 'group', title: '연도별 입금 · 출금 · 차액', x: xs, series: [['입금', '#2a78d6', Y.map((x) => x.rev)], ['출금', '#eb6834', Y.map((x) => x.cost)], ['차액', '#008300', Y.map((x) => x.pf)]] },
@@ -24465,7 +24465,7 @@ body .sidebar .brand{flex-shrink:0}
         return anMonthly(D, p, `${named.length ? named.map((h) => h.n).join('·') : '쉐어하우스'} 손익`, [{ n: '수익', c: '#2a78d6', m: rev }, { n: '비용', c: '#eb6834', m: cost }, { n: '손익', c: '#008300', m: pf }], { basis: '재무 리뷰의 쉐어 수익·손익(비용 = 수익 − 손익)' });
       }
       if (weak) return null;
-      return anHouseTx(D, p, mon) || D2('쉐어하우스 분석', ['결론: 이 에이전트의 RAW DATA에는 쉐어하우스 거래가 없어 수익성을 계산할 수 없습니다.', '「2-2. 주머니 가계부」에서 같은 질문을 해 주세요.'], undefined, { miss: true });
+      return anHouseTx(D, p, mon) || D2('쉐어하우스 분석', ['결론: 이 에이전트의 RAW DATA에는 쉐어하우스 거래가 없어 수익성을 계산할 수 없습니다.', '「2-2. 꿈으로 가계부」에서 같은 질문을 해 주세요.'], undefined, { miss: true });
     }
     const t = anTopic(q, D);
     if (!t || t.unknown || (weak && t.overall)) return null; /* 대상을 못 찾으면 기존 답변 로직에 맡긴다 */
@@ -24634,7 +24634,7 @@ body .sidebar .brand{flex-shrink:0}
   function anSteady(q, D, p) {
     if (!ST_Q.test(q) || ST_NOT.test(q)) return null;
     const xl = D.mode === 'xl', named = xl ? namedHouses(q, D) : [];
-    if (!xl && /세나|서나|청\s*[17](?!\d)|한신|주\s*1(?![\d월일])|벨라|호점|지점/.test(q)) return D2('호점별 연속 발생 기간', ['결론: 이 화면의 거래 내역에는 호점 구분이 없어 해당 지점만의 수익·수익률은 계산할 수 없습니다.', '호점별 질문은 「2-2. 주머니 가계부」나 「3. 엑셀 가계부」 챗봇에서 확인하실 수 있습니다. 이 화면에서는 「쉐어하우스 수익이 꾸준히 발생한 기간」처럼 전체 기준으로 질문해 주세요.'], undefined, { miss: true });
+    if (!xl && /세나|서나|청\s*[17](?!\d)|한신|주\s*1(?![\d월일])|벨라|호점|지점/.test(q)) return D2('호점별 연속 발생 기간', ['결론: 이 화면의 거래 내역에는 호점 구분이 없어 해당 지점만의 수익·수익률은 계산할 수 없습니다.', '호점별 질문은 「2-2. 꿈으로 가계부」나 「3. 엑셀 가계부」 챗봇에서 확인하실 수 있습니다. 이 화면에서는 「쉐어하우스 수익이 꾸준히 발생한 기간」처럼 전체 기준으로 질문해 주세요.'], undefined, { miss: true });
     const min = Math.max(2, +((/(\d+)\s*(?:개월|달)\s*(?:이상|연속|넘게)/.exec(q) || [])[1] || 3));
     const all = []; for (let y = D.Y0; y <= D.Y1; y++) monthsOf(D, y).forEach((m) => all.push(key(y, m)));
     const yr = p.ys.filter((y) => y >= D.Y0 && y <= D.Y1), keys = yr.length ? all.filter((k) => yr.includes(Math.floor(k / 100))) : all;
@@ -24797,7 +24797,7 @@ body .sidebar .brand{flex-shrink:0}
         const interp = `${D.Y0}~${D.Y1}년 · ${targets.map(title).join('·')} 근로소득 급감 시점`;
         if (!heads.length) return D2(interp, [`결론: 이 화면의 RAW DATA에는 ${none.join('·')}의 급여 거래가 없어 답할 수 없습니다.`]);
         const head = found ? `결론: 급여가 갑자기 줄어 2개월 이상 이어진 구간은 ${heads.join(', ')}입니다.`
-          : short_.length ? `결론: 이 화면의 자료(${D.Y0}년 ${D.M0}월 ~ ${D.Y1}년 ${D.M1}월)로는 평소 월급을 정할 기간이 부족해 급감 시점을 판정할 수 없습니다. 2019년부터의 자료가 있는 「2-2. 주머니 가계부」 챗봇에서 확인해 주세요.`
+          : short_.length ? `결론: 이 화면의 자료(${D.Y0}년 ${D.M0}월 ~ ${D.Y1}년 ${D.M1}월)로는 평소 월급을 정할 기간이 부족해 급감 시점을 판정할 수 없습니다. 2019년부터의 자료가 있는 「2-2. 꿈으로 가계부」 챗봇에서 확인해 주세요.`
           : `결론: 이 화면의 자료(${D.Y0}년 ${D.M0}월 ~ ${D.Y1}년 ${D.M1}월)에서는 급감 구간이 확인되지 않습니다.`;
         return D2(interp, [head, ...lines_, '', none.length ? `※ ${none.join('·')}의 급여 거래는 이 화면 데이터에 없습니다.` : null,
           '※ 판정 기준: 평소 월급(직전 정상 최대 12개월의 중간값)보다 30% 이상 적은 달이 2개월 이상 이어진 경우. 상여·연말정산·복지비는 판정에서 빼고, 금액은 입금 합계입니다.',
@@ -24920,7 +24920,7 @@ body .sidebar .brand{flex-shrink:0}
           l.forEach((e) => rows.push(row(e)));
         });
         const few = Math.min(...have) > kl[Math.max(0, kl.length - need - 1)];
-        return D2(interp, [`결론: ${label}의 월별 ${head_.join(', ')}입니다.${!ev.length && few ? ' 자료 기간이 짧아 판정할 수 없습니다.' : !ev.length ? ' 기준을 넘는 달이 없습니다.' : ''}`, ...lines_, '', ...rule, D.mode === 'ledger' && kl.length < 24 ? '※ 이 화면의 자료는 1년 남짓이라, 더 긴 흐름은 「2-2. 주머니 가계부」에서 확인해 주세요.' : null], rows.length ? tbl(heads(false), rows) : undefined, { viz: [(() => {
+        return D2(interp, [`결론: ${label}의 월별 ${head_.join(', ')}입니다.${!ev.length && few ? ' 자료 기간이 짧아 판정할 수 없습니다.' : !ev.length ? ' 기준을 넘는 달이 없습니다.' : ''}`, ...lines_, '', ...rule, D.mode === 'ledger' && kl.length < 24 ? '※ 이 화면의 자료는 1년 남짓이라, 더 긴 흐름은 「2-2. 꿈으로 가계부」에서 확인해 주세요.' : null], rows.length ? tbl(heads(false), rows) : undefined, { viz: [(() => {
           const m_ = new Map(); pool.forEach((t) => add(m_, t.k, signed(t)));
           const ks = kl.filter((k) => k >= Math.min(...have));
           return { type: 'cols', title: `${label} 월별 금액`, x: ks.map(ml), y: ks.map((k) => m_.get(k) || 0), hi: ks.map((k) => { const e = ev.find((x) => k >= x.a && k <= x.z); return e ? (e.d > 0 ? VZ.up : VZ.down) : null; }), legend: [...dirs.map((d) => [d > 0 ? VZ.up : VZ.down, word[d]]), [VZ.mute, '그 외 달']] };
@@ -25221,7 +25221,7 @@ body .sidebar .brand{flex-shrink:0}
     if (A !== null) per.filter((x) => !x.got.length).forEach((x) => lines.push(`${mtext(x.m)}  ${man(A)}에 맞는 거래 없음(그 달 합계 ${man(x.total)})`));
     if (restG.length) lines.push('', `그 밖에 ${who}${to} ${verb} 돈(위 합계에 미포함)`, ...restG.slice(0, 6).map((x) => `${x.p} · ${x.c}: ${man(x.v)} (${x.months.size}개월)`));
     if (G.length > 1) lines.push('', '금액이 속한 분류', ...G.map((x) => `${x.p} · ${x.c}: ${man(x.v)}`));
-    if (borrow && payeePocket) lines.push('', `주머니·분류는 「2-2. 주머니 가계부」 원장의 같은 거래와 대조한 값입니다. 이 화면 원장에는 ${own.join(', ')}(으)로 기록돼 있습니다.`);
+    if (borrow && payeePocket) lines.push('', `주머니·분류는 「2-2. 꿈으로 가계부」 원장의 같은 거래와 대조한 값입니다. 이 화면 원장에는 ${own.join(', ')}(으)로 기록돼 있습니다.`);
     if (payeePocket === false) lines.push('', '2-2 원장을 불러오지 못해 주머니는 확인하지 못했습니다.');
     const miss = used.filter((t) => !t.pk).length; if (hasPk && miss) lines.push(`※ ${miss}건은 2-2 원장에 같은 거래가 없어 주머니를 확인하지 못했습니다. [확인 필요]`);
     if (used.some((t) => t.type === '이체')) lines.push('※ 「이체」로 기록된 거래가 있어 지출 합계 화면의 금액과 다를 수 있습니다.');
@@ -25478,7 +25478,7 @@ body .sidebar .brand{flex-shrink:0}
       const b = /(?:쉐어|셰어).*(?:손익|이익|비용|누적|성장|안정|남겼|선납)|토담대|A\s*&\s*B|주식.*(?:손익|잃|벌|번\s*돈|수익|돌아|안정)|(?:쉐어|셰어).*(?:전년|증감률|장사)|(?:근로|사업|투자|부동산).*(?:손익|비중|소득만)|시세\s*상승|순자산.*(?:늘|몇\s*년|언제|억|걸)|가족\s*비용.*주머니/.test(q);
       if ((h || b) && !(/자산/.test(q) && /비중|구성/.test(q) && !/손익/.test(q) && D.asset)) {
         const two = typeof location !== 'undefined' && /household-dashboard/.test(location.href);
-        const e = out(h ? '쉐어하우스 호점' : '이 화면에 없는 장부', [`결론: 이 화면의 RAW DATA에는 ${h ? '호점 구분' : '해당 손익·장부 구분'}이 없어 답할 수 없습니다.`, two ? '「2-2. 주머니 가계부」 챗봇에서 확인하실 수 있습니다.' : '지출·수입·자산·부채 질문은 답할 수 있습니다.']);
+        const e = out(h ? '쉐어하우스 호점' : '이 화면에 없는 장부', [`결론: 이 화면의 RAW DATA에는 ${h ? '호점 구분' : '해당 손익·장부 구분'}이 없어 답할 수 없습니다.`, two ? '「2-2. 꿈으로 가계부」 챗봇에서 확인하실 수 있습니다.' : '지출·수입·자산·부채 질문은 답할 수 있습니다.']);
         e.miss = true; CTX.q = q; CTX.last = e; CTX.top = ''; return e;
       }
     }
