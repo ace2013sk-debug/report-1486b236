@@ -26111,6 +26111,38 @@ body .sidebar .brand{flex-shrink:0}
   queue();
 })();
 </script>
+<style id="p65-btns">
+/* P65: 가치 가계부 「PDF로 저장(인쇄)」는 월 선택 바로 오른쪽, 부자 아빠 점수의 「점수 산정 기준」·기간 버튼은 삭제 */
+#view-rich-dad .bj-page.bj-page>.bj-top-row.bj-top-row.bj-top-row :is([data-bj-rule][data-bj-rule],.bj-period.bj-period){display:none!important}
+@media screen{
+#view-value-report .vr-page.vr-page>.vr-top-row.vr-top-row>.p57-month.p57-month{margin:0 0 0 4px}
+#view-value-report .vr-page.vr-page>.vr-top-row.vr-top-row>[data-vr-print]{box-sizing:border-box;height:33px;margin:0 auto 0 0;padding:0 14px;border:1px solid #e4dfd3;border-radius:12px;background:#fff;color:#5a4a1f;font:700 var(--p56-fs,15.5px)/normal Pretendard,sans-serif;white-space:nowrap;cursor:pointer;order:2}
+#view-value-report .vr-page.vr-page>.vr-top-row.vr-top-row>.p57-month~[data-vr-print]{order:0}
+#view-value-report .vr-page.vr-page>.vr-top-row.vr-top-row>[data-vr-print]:hover{background:#fdf1d6}
+}
+@media print{#view-value-report .vr-top-row>[data-vr-print]{display:none!important}}
+</style>
+<script id="p65-btns-js">
+(function () {
+  var view = document.getElementById('view-value-report');
+  if (!view) return;
+  function move() {
+    var row = view.querySelector('.vr-top-row'); if (!row) return;
+    var btn = row.querySelector('.vr-actions [data-vr-print]'); if (!btn) return;
+    var month = row.querySelector('.p57-month') || row.querySelector('.vr-month'); if (!month) return;
+    row.querySelectorAll(':scope>[data-vr-print]').forEach(function (x) { x.remove(); });
+    month.after(btn);
+  }
+  function fix() {
+    move();
+    var row = view.querySelector('.vr-top-row'); if (!row) return;
+    var pdf = row.querySelector(':scope>[data-vr-print]'), sel = row.querySelector('.p57-month');
+    if (pdf && sel && sel.nextElementSibling !== pdf) sel.after(pdf);
+  }
+  new MutationObserver(fix).observe(view, { childList: true, subtree: true });
+  fix();
+})();
+</script>
 </body>
 </html>
 
